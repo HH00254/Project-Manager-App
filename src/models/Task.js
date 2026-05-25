@@ -48,11 +48,14 @@ class Task {
     createEvent() {
 
         this.taskEvent = new EventModal({
+
             id: this.id,
 
             title: this.title,
 
-            start: new Date(),
+            start:
+                this.taskEvent?.start ??
+                new Date(),
 
             end: this.dateDue
         });

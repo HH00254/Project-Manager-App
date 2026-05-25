@@ -168,7 +168,6 @@ function App() {
 
         task.createEvent();
         updatedProject.addTask(task);
-        console.log(task.taskEvent);
 
         return updatedProject;
       });
@@ -273,35 +272,67 @@ function App() {
   function handleTaskEdit(task) {
 
     setProjectsState(prevState => {
-      const otherProjects = prevState.projects.filter(
-        project => project.id !== prevState.selectedProjectID
-      );
 
-      const selectedProject = prevState.projects.find(
-        project => project.id === prevState.selectedProjectID      
-      );
+        const otherProjects =
+            prevState.projects.filter(
+                project =>
+                    project.id !==
+                    prevState.selectedProjectID
+            );
 
-      const othertasks = selectedProject.tasks.filter(
-        t => t.id !== task.id
-      );
+        const selectedProject =
+            prevState.projects.find(
+                project =>
+                    project.id ===
+                    prevState.selectedProjectID
+            );
 
-      const selectedTask = selectedProject.tasks.find(
-        t => t.id === task.id
-      );
+        const otherTasks =
+            selectedProject.tasks.filter(
+                t => t.id !== task.id
+            );
 
-      selectedTask.title = task.title;
-      selectedTask.description = task.description;
+        const originalTask =
+            selectedProject.tasks.find(
+                t => t.id === task.id
+            );
 
-      return {
-        ...prevState,
-        projects: 
-          [...otherProjects, {...selectedProject,
-          tasks: 
-            [...othertasks, selectedTask]
-        }]
-      };
-    });
+        const updatedTask = new Task({
 
+            ...originalTask,
+
+            title: task.title,
+
+            description:
+                task.description,
+
+            dateDue: task.dateDue
+        });
+
+        updatedTask.createEvent();
+
+        const currentProject =
+            new Project(
+                selectedProject.id,
+                selectedProject.title,
+                selectedProject.description,
+                selectedProject.dueDate,
+                [
+                    ...otherTasks,
+                    updatedTask
+                ]
+            );
+
+        return {
+
+            ...prevState,
+
+            projects: [
+                ...otherProjects,
+                currentProject
+              ]
+          };
+      });
   }
 
   function getSelectedProjectEvents() {
